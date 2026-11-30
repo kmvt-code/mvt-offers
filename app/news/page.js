@@ -8,6 +8,18 @@ export const metadata = { title: 'Supplier News | MVT Offer Library' };
 // Supplier updates that are not offers: openings, renovations, leadership
 // changes, itinerary news, webinars and events. Filled automatically by the
 // ingest pipeline. Row level security shows only published, unexpired items.
+// "Vendor: headline", without repeating the vendor when the headline already
+// starts with it (the AI often writes "Eden Roc Cap Cana: Christmas ...").
+function headlineFor(u) {
+  const vendor = (u.vendor || '').trim();
+  let headline = (u.headline || '').trim();
+  if (!vendor) return headline;
+  if (headline.toLowerCase().startsWith(vendor.toLowerCase())) {
+    headline = headline.slice(vendor.length).replace(/^[\s:,\-–—]+/, '');
+  }
+  return headline ? `${vendor}: ${headline}` : vendor;
+}
+
 export default async function NewsPage() {
   const { data: updates } = await supabasePublic
     .from('supplier_updates')
@@ -52,7 +64,7 @@ export default async function NewsPage() {
                   <span>·</span><span>{formatDate(String(u.created_at).slice(0, 10))}</span>
                   {u.event_date && <><span>·</span><span>Date: {formatDate(u.event_date)}</span></>}
                 </div>
-                <h3>{u.vendor ? `${u.vendor}: ` : ''}{u.headline}</h3>
+                <h3>{headlineFor(u)}</h3>
                 <p>{u.summary}</p>
                 {u.link && /^https?:\/\//i.test(u.link) && (
                   <a className="news-link" href={u.link} target="_blank" rel="noopener noreferrer">More from the supplier</a>

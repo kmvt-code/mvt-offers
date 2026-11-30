@@ -8,6 +8,11 @@ export const revalidate = 60;
 
 export default async function HomePage() {
   const announcementPromise = currentAnnouncement();
+  // Count for the Supplier News link. Row level security limits it to
+  // published, unexpired items, the same ones /news shows.
+  const newsCountPromise = supabasePublic
+    .from('supplier_updates').select('id', { count: 'exact', head: true })
+    .then(r => r.count || 0, () => 0);
   const { data: offers } = await supabasePublic
     .from('offers')
     .select('id, vendor, supplier_type, audience, offer_overview, offer_start_date, offer_end_date, end_date_source, travel_start_window, travel_end_window, attachment_urls, voyage_list, offer_details, client_facing_content, pinned, tags, updated_at')
@@ -25,6 +30,7 @@ export default async function HomePage() {
   }
 
   const announcement = await announcementPromise;
+  const newsCount = await newsCountPromise;
 
   return (
     <>
@@ -39,7 +45,7 @@ export default async function HomePage() {
           </a>
           <nav className="site-nav">
             <a href="/" className="active">Offers</a>
-            <a href="/news">Supplier News</a>
+            <a href="/news">Supplier News{newsCount > 0 && <span className="nav-count">{newsCount}</span>}</a>
           </nav>
           {lastUpdated && <LastUpdated timestamp={lastUpdated} />}
         </div>
