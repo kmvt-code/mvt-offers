@@ -18,6 +18,8 @@ kind = "update" for supplier information that is worth an advisor knowing but is
 
 kind = "ignore" for anything with no value to advisors: auto replies, unsubscribe confirmations, internal MVT chatter, surveys, pure social posts, contests aimed at the public.
 
+Covert fares are also kind = "ignore": covert, focus, preferred, flex or private fares and rates, EDO (exclusive departure offer) fare lists, and any private fare list sent for advisors to quote. MVT hosts these on a separate Covert Fares board, so they must not become offers or updates. A normal promotion that only mentions a covert program in passing is still an offer.
+
 A sweepstakes or prize draw for advisors attached to a webinar is an update (category Webinar), not an offer.
 
 kind_certainty: "high" when the label is obvious, "medium" when reasonable people could disagree, "low" when you are guessing.

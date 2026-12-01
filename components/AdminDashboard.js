@@ -875,11 +875,16 @@ function SettingsTab({ settings, recent }) {
   );
 }
 
+const INFO_LABEL = {
+  covert_skipped: 'Kept out of the library, covert fare'
+};
+
 const ACTIVITY_LABEL = {
   auto_publish: 'Published without review',
   auto_merge: 'Merged without review',
   manual_merge: 'Merged (bulk)',
-  moved_to_news: 'Moved to News'
+  moved_to_news: 'Moved to News',
+  covert_removed: 'Removed, covert fare (on Covert Fares board)'
 };
 
 function ActivityTab({ activity, offersById }) {
@@ -909,7 +914,7 @@ function ActivityTab({ activity, offersById }) {
           <div key={a.id} className={`activity-row ${a.undone_at ? 'activity-undone' : ''}`}>
             <div className="activity-main">
               <div className="activity-title">
-                {ACTIVITY_LABEL[a.action] || a.action} · <strong>{a.vendor || 'Unnamed'}</strong>
+                {ACTIVITY_LABEL[a.action] || INFO_LABEL[a.action] || a.action} · <strong>{a.vendor || 'Unnamed'}</strong>
                 {a.score != null && <span className="dup-score">{a.score}%</span>}
               </div>
               <div className="activity-meta">

@@ -8,6 +8,7 @@ import { scoreConfidence, hardHolds, normalizeText } from '../../../lib/scoring'
 import { loadSettings } from '../../../lib/settings';
 import { buildMergeUpdate, snapshot } from '../../../lib/merge';
 import { logActivity } from '../../../lib/activity';
+import { isCovertFare } from '../../../lib/covert';
 
 // v4 ingest (Nov 2026). One request per email. Each item the AI returns is
 // labelled offer, update or ignore:
@@ -168,6 +169,7 @@ export async function POST(req) {
   const records = [];
   const plans = []; // what to do with each record after insert
   const batch = []; // records already accepted from this same email
+  const covertSkipped = []; // covert fares kept out of the library
 
   for (const o of offers) {
     const knownRow = findVendorContact(o.vendor, knownContacts);
@@ -219,6 +221,13 @@ export async function POST(req) {
     };
     // A start date after the end date means the AI swapped or misread them.
     if (rec.offer_start_date && rec.offer_start_date > rec.offer_end_date) rec.offer_start_date = null;
+
+    // Covert and focus fares belong on the Covert Fares board, not here.
+    if (isCovertFare(rec)) {
+      covertSkipped.push(rec.vendor || 'Unnamed');
+      plans.push(null);
+      continue;
+    }
 
     const missing = ['vendor', 'offer_overview', 'audience', 'contact'].filter(f => !rec[f]);
     rec.missing_fields = missing.length ? missing : null;
@@ -281,7 +290,10 @@ export async function POST(req) {
     inserted = data;
   }
 
-  let autoMerged = plans.filter(p => p === null).length;
+  let autoMerged = plans.filter(p => p === null).length - covertSkipped.length;
+  if (covertSkipped.length) {
+    await logActivity(supabaseAdmin, { action: 'covert_skipped', vendor: covertSkipped.join(', '), details: { subject, count: covertSkipped.length } });
+  }
   let autoPublished = 0;
   for (let i = 0; i < inserted.length; i += 1) {
     const row = inserted[i];
@@ -348,6 +360,7 @@ export async function POST(req) {
     auto_merged: autoMerged,
     updates_added: updatesAdded,
     ignored,
+    covert_skipped: covertSkipped.length,
     suspected_duplicates: held.filter(h => h.duplicate_of).length,
     review_items: held.map(h => ({ id: h.id, vendor: h.vendor, confidence: h.confidence, reasons: h.review_reasons || [] })),
     review_summary_html: reviewSummaryHtml,

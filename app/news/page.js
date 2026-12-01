@@ -1,5 +1,6 @@
 import { supabasePublic } from '../../lib/supabase';
 import { formatDate } from '../../lib/dates';
+import SiteNav from '../../components/SiteNav';
 
 export const revalidate = 60;
 
@@ -41,10 +42,7 @@ export default async function NewsPage() {
               <div className="site-brand-sub">Montecito Village Travel</div>
             </div>
           </a>
-          <nav className="site-nav">
-            <a href="/">Offers</a>
-            <a href="/news" className="active">Supplier News</a>
-          </nav>
+          <SiteNav active="news" newsCount={items.length} />
         </div>
       </header>
 

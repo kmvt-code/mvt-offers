@@ -40,6 +40,10 @@ export async function POST(req) {
     const previous = (entry.details && entry.details.previous_status) || 'pending_review';
     const { error: e2 } = await supabaseAdmin.from('offers').update({ status: previous, auto_action: null }).eq('id', entry.offer_id);
     if (e2) return fail(e2);
+  } else if (entry.action === 'covert_removed') {
+    const previous = (entry.details && entry.details.previous_status) || 'pending_review';
+    const { error: e } = await supabaseAdmin.from('offers').update({ status: previous, auto_action: null }).eq('id', entry.offer_id);
+    if (e) return fail(e);
   } else {
     return NextResponse.json({ error: 'This action cannot be undone' }, { status: 400 });
   }

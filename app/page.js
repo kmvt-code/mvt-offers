@@ -3,6 +3,7 @@ import OfferList from '../components/OfferList';
 import LastUpdated from '../components/LastUpdated';
 import Announcement from '../components/Announcement';
 import { currentAnnouncement } from '../lib/announcement';
+import SiteNav from '../components/SiteNav';
 
 export const revalidate = 60;
 
@@ -43,10 +44,7 @@ export default async function HomePage() {
               <div className="site-brand-sub">Montecito Village Travel</div>
             </div>
           </a>
-          <nav className="site-nav">
-            <a href="/" className="active">Offers</a>
-            <a href="/news">Supplier News{newsCount > 0 && <span className="nav-count">{newsCount}</span>}</a>
-          </nav>
+          <SiteNav active="offers" newsCount={newsCount} />
           {lastUpdated && <LastUpdated timestamp={lastUpdated} />}
         </div>
       </header>

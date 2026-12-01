@@ -1,4 +1,5 @@
 import { supabasePublic } from '../../../lib/supabase';
+import SiteNav from '../../../components/SiteNav';
 import { notFound } from 'next/navigation';
 import { formatDate } from '../../../lib/dates';
 import Announcement from '../../../components/Announcement';
@@ -64,6 +65,7 @@ export default async function OfferDetail({ params }) {
               <div className="site-brand-sub">Montecito Village Travel</div>
             </div>
           </a>
+          <SiteNav active="offers" />
         </div>
       </header>
 
