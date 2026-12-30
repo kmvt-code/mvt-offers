@@ -166,6 +166,7 @@ export default function AdminDashboard({ announcement, pending, published, liveT
         <div className="container admin-bar-inner">
           <a href="/admin" style={{ fontFamily: "'DM Serif Display', serif", fontSize: 18 }}>MVT Admin</a>
           <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+            <a href="/admin/wave" style={{ fontSize: 13 }}>Wave Season</a>
             <a href="/" style={{ fontSize: 13 }}>View site →</a>
             <button onClick={logout} style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: 'white', padding: '6px 12px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}>Sign out</button>
           </div>
